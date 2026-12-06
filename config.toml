@@ -1,0 +1,61 @@
+# Run parameters of the rainfall pipeline. Command-line flags override them.
+
+[spark]
+# local[*] uses every CPU core of the machine. "auto" gives the driver 70% of the physical memory, at most 200g.
+master = "local[*]"
+driver_memory = "auto"
+shuffle_partitions = 128
+# Days, weeks, months and years of a slot come from its time in Singapore time (+08:00).
+session_time_zone = "Asia/Singapore"
+
+[download]
+# The dataset API of data.gov.sg. `--api-base-url` overrides it.
+api_base_url = "https://api-open.data.gov.sg/v1/public/api/datasets"
+# The page where a person can download each yearly file by hand.
+manual_download_url = "https://data.gov.sg/collections/2279"
+# The API allows 2 requests per 10 seconds without a key.
+seconds_between_requests = 6.0
+# HTTP 429 and 5xx answers are retried this many times, with waits of 2, 4 and 8 times the gap between requests.
+maximum_retries = 3
+maximum_polls = 100
+request_timeout_seconds = 600.0
+# The API answers HTTP 403 to the default Python-urllib User-Agent.
+user_agent = "Mozilla/5.0 (X11; Linux x86_64) rainfall-study/1.0"
+# data.gov.sg dataset IDs of the yearly "Historical Rainfall across Singapore" files.
+dataset_ids = { 2017 = "d_1990a5a1aeaf3dd243cf4dae294a61c4", 2018 = "d_024fb501ce7092b71bb713eaf54fa7eb", 2019 = "d_61995f092320e7155b7528050880b502", 2020 = "d_9e7de44094f876f6804b8b5bcee45c81", 2021 = "d_3b41598f74f1f11fc3430348fea51af5", 2022 = "d_42d64cc6c176ace1c52fbb40b9ede302", 2023 = "d_f864cc30d58b467db83659ad17c737bf", 2024 = "d_a0b69d3e02576a1fd0ab673e71f83507" }
+
+[smoke]
+# The 10 stations nearest to S50 that have present slots in at least 75% of the slots of every year, all within 8 km.
+stations = ["S50", "S35", "S90", "S77", "S116", "S08", "S114", "S121", "S79", "S33"]
+days_of_month = [1, 2, 3]
+
+[cleaning]
+# A station-day is faulty when its total is above the cut-off and above the ratio times the highest total of the
+# other stations within the radius on that day.
+faulty_day_cutoff_mm = 100.0
+faulty_day_list_cutoff_mm = 50.0
+faulty_day_neighbour_ratio = 3.0
+neighbour_radius_km = 10.0
+# A station-week is blocked when it has at least this many of its 2,016 slots present, 0 mm, and a median weekly
+# total of at least this many mm at the other stations within the radius.
+blocked_week_minimum_present_slots = 1008
+blocked_week_neighbour_median_mm = 20.0
+
+[features]
+# A station window with no present slot takes the inverse-distance mean (weight 1 / km squared) of the scaled sums
+# of the other stations within this radius, else the mean of all stations with a present slot in the window.
+fill_radius_km = 15.0
+
+[training]
+# A station with fewer training slots than this (1 year of 5-minute slots) takes its climatology from the label rows
+# of the other stations within the radius, pooled for the same month and hour.
+climatology_backoff_radius_km = 10.0
+climatology_minimum_training_slots = 105120
+# Logistic regression: L-BFGS iterations and the L2 penalty of the fit on the standardised inputs.
+logistic_regression_maximum_iterations = 100
+logistic_regression_regularization = 0.0
+# Gradient-boosted trees: fixed settings, chosen before any validation result. --seed seeds the row subsample.
+gbt_maximum_depth = 6
+gbt_maximum_iterations = 100
+gbt_step_size = 0.1
+gbt_subsampling_rate = 0.5

@@ -1,0 +1,18 @@
+quantity,threshold_mm,value,formula
+wet_now_row_share,0.2,0.06380560563744028,rows on dry_now=false / rows on all rows
+wet_now_row_share,1.0,0.06380560563744028,rows on dry_now=false / rows on all rows
+wet_now_row_share,5.0,0.06380560563744028,rows on dry_now=false / rows on all rows
+wet_now_row_share,10.0,0.06380560563744028,rows on dry_now=false / rows on all rows
+wet_now_row_share,20.0,0.06380560563744028,rows on dry_now=false / rows on all rows
+wet_now_reduction_share,0.2,0.7692549681373398,(lookup Brier - shipped Brier) x rows on dry_now=false / the same on all rows
+wet_now_reduction_share,1.0,0.8250014197845265,(lookup Brier - shipped Brier) x rows on dry_now=false / the same on all rows
+wet_now_reduction_share,5.0,0.8590875628829442,(lookup Brier - shipped Brier) x rows on dry_now=false / the same on all rows
+wet_now_reduction_share,10.0,0.8839982935051369,(lookup Brier - shipped Brier) x rows on dry_now=false / the same on all rows
+wet_now_reduction_share,20.0,0.8794591885702411,(lookup Brier - shipped Brier) x rows on dry_now=false / the same on all rows
+calibration_skill_increase,,0.032819422408360055,validation mean skill: gbt_calibrated - gbt
+positive_brier_share,20.0,0.9433618819428425,sum of (probability - label)^2 on label 1 rows / the same on all labelled rows
+gbt_floor_trees_100_step_0.1,,0.011616091187367285,"m(1) = -1, m(k+1) = m(k) - step x 4 p(k), p = 1 / (1 + exp(-2 m)), after trees - 1 updates"
+gbt_floor_trees_300_step_0.1,,0.004074115776209987,"m(1) = -1, m(k+1) = m(k) - step x 4 p(k), p = 1 / (1 + exp(-2 m)), after trees - 1 updates"
+gbt_floor_trees_100_step_0.3,,0.004054258856735818,"m(1) = -1, m(k+1) = m(k) - step x 4 p(k), p = 1 / (1 + exp(-2 m)), after trees - 1 updates"
+dry_now_label_share_2023,20.0,0.0004186515907403781,"lookup_table positives / rows, fold 2023, dry_now=true"
+floor_to_dry_now_share_ratio,,9.68408802547706,lower floor of the 2 changed settings / dry_now_label_share_2023

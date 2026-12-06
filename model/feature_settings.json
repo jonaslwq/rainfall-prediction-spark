@@ -1,0 +1,49 @@
+{
+  "model_name": "gbt_calibrated",
+  "feature_columns": [
+    "rain_sum_5min_station_mm",
+    "rain_sum_15min_station_mm",
+    "rain_sum_30min_station_mm",
+    "rain_sum_60min_station_mm",
+    "rain_sum_180min_station_mm",
+    "rain_sum_1440min_station_mm",
+    "present_share_5min_station",
+    "present_share_15min_station",
+    "present_share_30min_station",
+    "present_share_60min_station",
+    "present_share_180min_station",
+    "present_share_1440min_station",
+    "minutes_since_rain_station",
+    "rain_mean_30min_within_5km_mm",
+    "rain_mean_30min_within_10km_mm",
+    "rain_mean_30min_within_15km_mm",
+    "island_wet_share_30min",
+    "hour_sin",
+    "hour_cos",
+    "month_sin",
+    "month_cos",
+    "latitude_deg",
+    "longitude_deg"
+  ],
+  "training_thresholds_mm": [
+    0.2,
+    0.5,
+    1.0,
+    2.0,
+    5.0,
+    10.0,
+    20.0
+  ],
+  "training_rates": [
+    0.041883612222454465,
+    0.034324379345001765,
+    0.023626928469407716,
+    0.015809707267579215,
+    0.008217302379691984,
+    0.003934564965122365,
+    0.001089232732370723
+  ],
+  "negative_fraction": 1.0,
+  "fill_radius_km": 15.0,
+  "calibration_run": "runs/folds-gbt-capped"
+}

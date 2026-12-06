@@ -1,0 +1,100 @@
+[project]
+name = "rainfall"
+version = "0.1.0"
+description = "Spark study of 5-minute station rainfall in Singapore, 2017 to 2024"
+requires-python = ">=3.12"
+dependencies = [
+    "matplotlib>=3.11.2",
+    # PySpark 4.2.0 warns that pandas 3 is not fully supported.
+    "pandas<3.0",
+    "pandera>=0.34.1",
+    "pyarrow>=26.0.0",
+    # OpenJDK 25 on the host needs Spark 4.2.
+    "pyspark==4.2.0",
+]
+
+[tool.ruff]
+line-length = 120
+src = ["src"]
+
+[tool.ruff.lint]
+select = [
+  "E", "W", "F", "I", "UP", "B", "SIM", "C4", "RET", "PIE", "PERF", "PTH",
+  "N", "D", "ANN", "FA", "ERA", "T20", "ICN002", "TID", "ARG", "NPY", "PD", "G", "LOG", "BLE",
+  "C90", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "RUF",
+]
+ignore = ["D105", "D107", "ANN401"]
+
+[tool.ruff.lint.per-file-ignores]
+# Command-line entry points print their one-line result.
+"run_*.py" = ["T201"]
+"**/cli.py" = ["T201"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.isort]
+required-imports = ["from __future__ import annotations"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 12
+
+[tool.ruff.lint.pylint]
+max-statements = 60
+max-branches = 15
+max-args = 8
+max-returns = 6
+
+# numpy and pandas are imported without aliases.
+[tool.ruff.lint.flake8-import-conventions.banned-aliases]
+numpy = ["np"]
+pandas = ["pd"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"src.utils".msg = "Name the module after what it holds."
+
+[tool.mypy]
+python_version = "3.12"
+files = ["src"]
+
+# pandas and pyarrow ship no type information, and the project installs no stub packages for them.
+[[tool.mypy.overrides]]
+module = ["pandas", "pandas.*", "pyarrow", "pyarrow.*"]
+ignore_missing_imports = true
+
+[tool.importlinter]
+root_packages = ["src"]
+include_external_packages = true
+
+# Steps import the records package and config. The records package imports config only.
+# Steps never import each other.
+[[tool.importlinter.contracts]]
+name = "Steps import records and config, records import config only, steps never import each other"
+type = "layers"
+containers = ["src"]
+layers = [
+  "readings_download | readings_cleaning | pattern_analysis | feature_building | model_training | model_evaluation | rain_prediction | report_assets",
+  "rainfall_records",
+  "config",
+]
+# A new package under src/ breaks this contract until it is placed in a layer.
+exhaustive = true
+
+[[tool.importlinter.contracts]]
+name = "config imports the standard library only"
+type = "forbidden"
+source_modules = ["src.config"]
+forbidden_modules = ["matplotlib", "pandas", "pandera", "pyarrow", "pyspark"]
+
+[[tool.importlinter.contracts]]
+name = "No import cycles inside a package"
+type = "acyclic_siblings"
+ancestors = ["src"]
+
+[tool.vulture]
+paths = ["src", "run_rainfall.py"]
+# At the default of 80, vulture does not report unused functions, classes or variables.
+min_confidence = 60
+
+[tool.deptry]
+known_first_party = ["src"]
